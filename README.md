@@ -1,4 +1,4 @@
-# TicketPilot – AI-Powered Support Ticket Assistant
+# Week-1 TicketPilot – AI-Powered Support Ticket Assistant
 
 TicketPilot is a beginner-friendly Python AI agent built with Google's Gemini API (`google-genai` SDK). It answers customer support questions about orders by deciding when to call a Python function to look up real order data instead of guessing.
 
