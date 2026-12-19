@@ -31,31 +31,27 @@ TicketPilot is a Python AI customer support agent built with Google's Gemini API
 
 ## Folder Structure
 
-```text
 TicketPilot/
-â”œâ”€â”€ agent/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ gemini_agent.py      # Gemini client, Week 1 & Week 2 agents, retry/safety cap
-â”‚   â””â”€â”€ tool_handler.py      # Tool allowlist, argument validation, FunctionResponse builder
-â”œâ”€â”€ data/
-â”‚   â”œâ”€â”€ orders.json          # 6 fictional orders (A123â€“A128) with order_date & already_refunded
-â”‚   â””â”€â”€ tickets.json         # 12 fictional support tickets (T001â€“T012)
-â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ test_tools.py        # 14 Week 1 unit & mocked-agent tests
-â”‚   â””â”€â”€ test_triage.py       # 11 Week 2 unit & mocked-triage tests
-â”œâ”€â”€ tools/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ order_tools.py       # lookup_order_status & check_refund_eligibility
-â”‚   â””â”€â”€ triage_tools.py      # classify_ticket_category & escalate_to_human
-â”œâ”€â”€ main.py                  # Interactive CLI (default) and --batch triage runner
-â”œâ”€â”€ requirements.txt         # google-genai, python-dotenv, pytest
-â”œâ”€â”€ README.md                # Project documentation
-â”œâ”€â”€ .env.example             # API key template
-â”œâ”€â”€ .env                     # Local secret API key (gitignored)
-â””â”€â”€ .gitignore               # Excludes .env, venv/, caches, and generated triage_results.json
-```
-
----
+├── agent/
+│   ├── __init__.py
+│   ├── gemini_agent.py
+│   └── tool_handler.py
+├── data/
+│   ├── orders.json
+│   └── tickets.json
+├── tests/
+│   ├── test_tools.py
+│   └── test_triage.py
+├── tools/
+│   ├── __init__.py
+│   ├── order_tools.py
+│   └── triage_tools.py
+├── main.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── .env
+└── .gitignore
 
 ## Tool Descriptions
 
