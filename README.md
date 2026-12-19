@@ -1,144 +1,356 @@
-﻿# TicketPilot â€“ Multi-Turn Customer Support Triage Agent
+# TicketPilot – Multi-Turn Customer Support Triage Agent
 
-TicketPilot is a Python AI customer support agent built with Google's Gemini API (`google-genai` SDK). It combines **Week 1** interactive order-status lookup with **Week 2** multi-turn support ticket triage, deterministic classification, policy-based refund eligibility checking, human escalation, a 5-round safety cap, and batch processing.
+TicketPilot is a Python-based AI customer support agent powered by Google's Gemini API (`google-genai` SDK).
 
-> **Note:** TicketPilot is a learning/internship project that uses **fictional sample orders** (`data/orders.json`) and **fictional support tickets** (`data/tickets.json`). It is not connected to a real customer database, payment processor, or live shipping carrier.
+It combines an interactive order-status assistant with a multi-turn support ticket triage system. The agent classifies customer tickets, looks up order information, checks refund eligibility, and escalates unclear cases for human review.
 
----
+The project demonstrates how an AI agent can use multiple Python tools, process their results, and prepare a structured customer support response.
 
-## Week 1 vs. Week 2 Functionality
+> **Project scope:** TicketPilot is a learning and internship project. It uses fictional orders and support tickets. It is not connected to a real customer database, payment processor, or shipping carrier.
 
-### Week 1 (Preserved)
-- Interactive terminal CLI (`python main.py`) powered by `run_support_agent()`.
-- Plain-text Gemini helper (`ask_gemini()`).
-- Order lookup tool `lookup_order_status(order_id)` backed by `data/orders.json` (`A123`â€“`A128`).
-- Safe allowlist execution and `FunctionResponse` wrapping in `agent/tool_handler.py`.
-- 14 automated unit and mocked-agent tests in `tests/test_tools.py`.
+## 1. Project Features
 
-### Week 2 (Added)
-- **12-ticket dataset** in `data/tickets.json` (`T001`â€“`T012`).
-- **3 new tools**:
-  - `classify_ticket_category(text)` â€” deterministic classification into `billing`, `shipping`, `bug`, or `other`.
-  - `check_refund_eligibility(order_id, reference_date=None)` â€” evaluates refund eligibility without processing refunds.
-  - `escalate_to_human(reason)` â€” flags ambiguous or unresolvable tickets for human review.
-- **Manual multi-turn tool-calling loop** (`triage_ticket()`) with `AutomaticFunctionCallingConfig(disable=True)`, sequential rounds, and multiple tool calls per turn.
-- **5-round safety cap** returning a structured `safety_cap_reached` fallback with `escalation_required=True`.
-- **Structured JSON output** with defensive parsing and authoritative tool-derived `category`.
-- **Batch runner** (`python main.py --batch`) with failure isolation, per-ticket trace, aggregate summary, bounded `429`/`503` exponential backoff, and JSON export to `data/triage_results.json`.
-- **11 additional mocked/unit tests** in `tests/test_triage.py` (25 total passing tests).
+### Week 1 – Interactive Order Support
 
----
+- Interactive terminal-based customer support assistant.
+- Gemini-powered conversation using `run_support_agent()`.
+- Plain-text Gemini helper using `ask_gemini()`.
+- Order lookup using `lookup_order_status(order_id)`.
+- Order information retrieved from `data/orders.json`.
+- Safe tool allowlist and argument validation.
+- Function response handling using Gemini's tool-calling interface.
+- 14 automated unit and mocked-agent tests.
 
-## Folder Structure
+### Week 2 – Multi-Turn Ticket Triage
 
+- 12 fictional customer support tickets.
+- Automatic classification into four categories:
+  - `billing`
+  - `shipping`
+  - `bug`
+  - `other`
+- Refund eligibility checking based on a 30-day policy.
+- Human escalation for ambiguous or unresolved tickets.
+- Multi-turn Gemini tool-calling workflow.
+- Maximum five-round safety limit.
+- Batch processing with individual ticket results.
+- Retry handling for temporary Gemini API errors (429/503).
+- Structured JSON output.
+- 11 additional automated tests.
+
+**Total automated tests: 25**
+
+## 2. Project Architecture
+
+```text
 TicketPilot/
+│
 ├── agent/
 │   ├── __init__.py
 │   ├── gemini_agent.py
 │   └── tool_handler.py
+│
 ├── data/
 │   ├── orders.json
 │   └── tickets.json
+│
 ├── tests/
 │   ├── test_tools.py
 │   └── test_triage.py
+│
 ├── tools/
 │   ├── __init__.py
 │   ├── order_tools.py
 │   └── triage_tools.py
+│
 ├── main.py
 ├── requirements.txt
 ├── README.md
 ├── .env.example
-├── .env
+├── .env                 # Local secret; not committed
 └── .gitignore
+```
 
-## Tool Descriptions
+### Main Components
 
-| Tool | Location | Purpose |
-| :--- | :--- | :--- |
-| `lookup_order_status(order_id)` | `tools/order_tools.py` | Returns `found`, `order_id`, `product_name`, `status`, and `delivery_location` (or a not-found message). |
-| `classify_ticket_category(text)` | `tools/triage_tools.py` | Deterministically returns one of `billing`, `shipping`, `bug`, or `other`. Handles overlaps (e.g., refund for delayed shipping -> `billing`; PDF export crash -> `bug`). |
-| `check_refund_eligibility(order_id)` | `tools/order_tools.py` | Evaluates the refund policy and returns `{order_id, eligible, reason}`. Never processes a refund. |
-| `escalate_to_human(reason)` | `tools/triage_tools.py` | Flags ambiguous or unresolved tickets for human review (`{escalated: True, reason, message}`). |
+| Component | Responsibility |
+|---|---|
+| `main.py` | Interactive CLI and batch processing |
+| `agent/gemini_agent.py` | Gemini integration, multi-turn agent loop, retries and safety cap |
+| `agent/tool_handler.py` | Tool allowlist, argument validation and function responses |
+| `tools/order_tools.py` | Order lookup and refund eligibility |
+| `tools/triage_tools.py` | Ticket classification and human escalation |
+| `data/orders.json` | Six fictional orders (A123–A128) |
+| `data/tickets.json` | Twelve fictional support tickets (T001–T012) |
+| `tests/` | Automated unit and mocked-agent tests |
 
----
+## 3. Available Tools
 
-## Multi-Turn Agent Workflow & Safety Cap
+TicketPilot uses four Python tools.
+
+| Tool | File | Purpose |
+|---|---|---|
+| `lookup_order_status(order_id)` | `tools/order_tools.py` | Retrieves order status and delivery information |
+| `classify_ticket_category(text)` | `tools/triage_tools.py` | Classifies a support ticket into one of four categories |
+| `check_refund_eligibility(order_id)` | `tools/order_tools.py` | Checks refund eligibility using the fictional refund policy |
+| `escalate_to_human(reason)` | `tools/triage_tools.py` | Flags tickets that need human review |
+
+### Tool Behaviour
+
+**1. Order lookup**
+
+Returns information such as:
+- Whether the order exists.
+- Order ID.
+- Product name.
+- Order status.
+- Delivery location.
+
+**2. Ticket classification**
+
+Uses deterministic keyword rules to classify tickets.
+
+Example:
+
+```python
+classify_ticket_category(
+    "I was charged twice for my order"
+)
+```
+
+Expected category:
 
 ```text
-Customer Ticket
-  â†’ Gemini receives ticket (AutomaticFunctionCallingConfig(disable=True))
-  â†’ Gemini requests tool(s) (e.g. classify_ticket_category)
-  â†’ Python validates tool & args, executes tool, logs result
-  â†’ FunctionResponse returned to Gemini (conversation history preserved)
-  â†’ Gemini requests additional tool(s) if needed (e.g. lookup_order_status + check_refund_eligibility)
-  â†’ Gemini returns final JSON reply (or 5-round safety cap triggers escalation)
+billing
 ```
 
-- **Safety Cap (`max_rounds = 5`)**: If the model does not produce a final response within 5 rounds, `triage_ticket()` logs a warning, stops safely, sets `processing_status = "safety_cap_reached"`, sets `escalation_required = True`, and returns a structured fallback reply.
+**3. Refund eligibility**
 
----
+Checks whether an order:
+- Exists in the sample order database.
+- Is within the 30-day refund window.
+- Has not already been refunded.
+- Has not been cancelled.
 
-## Fictional Refund Policy
+This tool only checks eligibility. It does not process refunds.
 
-Evaluated against a configurable reference date (`TICKETPILOT_REFERENCE_DATE` or `reference_date` parameter, defaulting to `2026-12-19` for deterministic tests):
+**4. Human escalation**
 
-- **Refund Window**: **30 days** from `order_date`.
-- **Already Refunded (`already_refunded: true`)**: Ineligible (`A125`).
-- **Cancelled (`status == "Cancelled"`)**: Ineligible (`A127`).
-- **Outside 30-Day Window (`days_elapsed > 30`)**: Ineligible (`A128`, ordered `2026-10-15`).
-- **Unknown or Incomplete Order**: Ineligible with an explicit reason (`A999`, missing ID).
-- **Eligible**: Found, not cancelled, not already refunded, and within 30 days (`A126`). The agent never claims a refund has already been processed.
+Flags unclear or unresolved tickets for human review and returns escalation information.
 
----
+## 4. Multi-Turn Agent Workflow
 
-## Installation & Configuration (Windows PowerShell)
+TicketPilot uses a manual multi-turn tool-calling loop.
 
-1. **Create and activate the virtual environment:**
-   ```powershell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-2. **Install dependencies:**
-   ```powershell
-   .\venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-3. **Configure `.env`:**
-   Copy `.env.example` to `.env` and set your key (never commit `.env`):
-   ```env
-   GEMINI_API_KEY=your_api_key_here
-   ```
-   Optional environment variables:
-   - `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`)
-   - `TICKETPILOT_REFERENCE_DATE` (ISO `YYYY-MM-DD`, defaults to `2026-12-19`)
+```text
+Customer Support Ticket
+          |
+          v
+     Gemini receives ticket
+          |
+          v
+   Gemini requests a tool
+          |
+          v
+ Python validates tool and arguments
+          |
+          v
+      Tool executes
+          |
+          v
+ Python returns FunctionResponse
+          |
+          v
+ Gemini receives tool result
+          |
+          v
+ Requests another tool if needed
+          |
+          v
+    Generates final response
+          |
+          v
+       Structured JSON
+```
 
----
+The agent can call multiple tools across multiple rounds.
 
-## Usage Commands (Windows PowerShell)
+For example, a refund-related ticket may require:
 
-### Interactive Mode (Week 1)
+1. `classify_ticket_category()`
+2. `lookup_order_status()`
+3. `check_refund_eligibility()`
+
+The Gemini SDK's automatic function calling is disabled for this workflow using `AutomaticFunctionCallingConfig(disable=True)`. This allows the Python application to control tool execution and preserve the conversation history.
+
+## 5. Safety Mechanisms
+
+### Five-Round Safety Cap
+
+The agent uses a maximum of five tool-calling rounds.
+
+If Gemini does not produce a final response within the limit:
+
+- The loop stops.
+- A warning is logged.
+- Processing status becomes `safety_cap_reached`.
+- Human escalation is required.
+- A structured fallback response is returned.
+
+### Tool Validation
+
+The tool handler checks requested tools against an allowlist and validates their arguments before execution.
+
+### API Retry Handling
+
+Temporary Gemini API errors such as HTTP 429 and 503 are handled using bounded exponential backoff.
+
+If retries are exhausted, the affected ticket is recorded as failed. Batch processing can continue with the remaining tickets.
+
+## 6. Fictional Refund Policy
+
+The project uses a configurable 30-day refund window.
+
+The reference date can be configured using:
+
+```text
+TICKETPILOT_REFERENCE_DATE
+```
+
+The default reference date is `2026-12-19` for deterministic testing.
+
+| Condition | Result |
+|---|---|
+| Order is within 30 days and not refunded | Eligible |
+| Order already refunded | Ineligible |
+| Order cancelled | Ineligible |
+| Order older than 30 days | Ineligible |
+| Order not found or missing information | Ineligible |
+
+Example sample orders:
+
+- `A125`: Already refunded.
+- `A127`: Cancelled.
+- `A128`: Outside the 30-day window.
+- `A126`: Eligible under the sample policy.
+
+**Important:** TicketPilot never claims that a refund has been processed. It only reports eligibility.
+
+## 7. Installation and Configuration
+
+### Requirements
+
+- Python 3.10 or later.
+- Google Gemini API key.
+- Internet connection for live Gemini requests.
+
+### Step 1 – Clone the Repository
+
 ```powershell
-.\venv\Scripts\python.exe main.py
+git clone https://github.com/rstamilan962007/TicketPilot.git
+cd TicketPilot
 ```
 
-### Batch Triage Mode (Week 2)
+### Step 2 – Create a Virtual Environment
+
 ```powershell
-.\venv\Scripts\python.exe main.py --batch --delay 1.0
+python -m venv venv
 ```
-Options:
-- `--tickets <path>`: Input tickets JSON (default: `data/tickets.json`)
-- `--output <path>`: Output results JSON (default: `data/triage_results.json`)
-- `--delay <seconds>`: Delay between tickets to manage API rate limits (default: `1.0`)
 
-### Run Automated Tests (No Live API Key Required)
+Activate it:
+
 ```powershell
-.\venv\Scripts\python.exe -m pytest -v
+.\venv\Scripts\Activate.ps1
 ```
 
----
+### Step 3 – Install Dependencies
 
-## Example Batch Output (`T002`)
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### Step 4 – Configure the API Key
+
+Create a `.env` file using `.env.example` as a template.
+
+Add your Gemini API key:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+Optional configuration:
+
+```env
+GEMINI_MODEL=gemini-3.5-flash-lite
+TICKETPILOT_REFERENCE_DATE=2026-12-19
+```
+
+Use a model supported by your Gemini API account.
+
+**Security:** Never upload `.env` or expose your actual API key in GitHub, screenshots, or public posts.
+
+## 8. Running TicketPilot
+
+### Interactive Mode – Week 1
+
+```powershell
+python main.py
+```
+
+Starts the interactive order support assistant.
+
+### Batch Triage Mode – Week 2
+
+```powershell
+python main.py --batch --delay 3.0
+```
+
+Processes the sample support tickets and generates a JSON results file.
+
+Available options:
+
+| Option | Description |
+|---|---|
+| `--tickets` | Input ticket JSON file |
+| `--output` | Output results JSON file |
+| `--delay` | Delay between ticket requests |
+
+Default paths:
+
+```text
+Input:  data/tickets.json
+Output: data/triage_results.json
+```
+
+A higher delay can help reduce API rate-limit errors.
+
+## 9. Running Automated Tests
+
+Run:
+
+```powershell
+python -m pytest -v
+```
+
+The test suite covers:
+
+- Order lookup functionality.
+- Ticket classification.
+- Refund eligibility.
+- Tool argument validation.
+- Tool execution and response handling.
+- Multi-turn agent behaviour.
+- Safety-cap handling.
+- Error handling and escalation.
+
+The project contains **25 automated unit and mocked-agent tests**.
+
+These tests do not require a live Gemini API key.
+
+## 10. Example Batch Output
+
+Example for ticket `T002`:
 
 ```text
 ============================================================
@@ -147,35 +359,85 @@ Subject: Refund request for Ergonomic Laptop Stand
 Category: billing
 Status: success
 Tool-Calling Rounds: 2
+
 Tools Called (3):
-  #1 classify_ticket_category
-     Args: {'text': 'Refund request for Ergonomic Laptop Stand ...'}
-     Result: billing
-  #2 lookup_order_status
-     Args: {'order_id': 'A126'}
-     Result: {'found': True, 'order_id': 'A126', 'product_name': 'Ergonomic Laptop Stand', 'status': 'Delivered', 'delivery_location': 'Pune, Maharashtra'}
-  #3 check_refund_eligibility
-     Args: {'order_id': 'A126'}
-     Result: {'order_id': 'A126', 'eligible': True, 'reason': "Order 'A126' (Ergonomic Laptop Stand) is eligible for a refund within the 30-day window (ordered 2026-12-01, 18 days ago; refund has not been processed)."}
+
+1. classify_ticket_category
+   Result: billing
+
+2. lookup_order_status
+   Order ID: A126
+   Product: Ergonomic Laptop Stand
+   Status: Delivered
+
+3. check_refund_eligibility
+   Eligible: True
+   Reason: Within the 30-day refund window.
+
 Escalation Required: False
-Drafted Reply: Hello, Thank you for reaching out to us. We have checked your order A126 (Ergonomic Laptop Stand), which was delivered to Pune, Maharashtra. According to our policy, your order is currently eligible for a refund because it is within the 30-day return window...
+
+Drafted Reply:
+Your order is currently eligible for a refund under
+the sample 30-day refund policy. Would you like to
+proceed with the next step?
 ```
 
+The example demonstrates how the agent combines classification, order lookup, and refund eligibility results before preparing its response.
+
+## 11. Manual Review and Verification
+
+During development, classification edge cases were reviewed.
+
+One example was:
+
+```text
+App crash when exporting invoice PDF.
+The application throws a 500 error.
+```
+
+The word `invoice` could incorrectly suggest a billing issue, while `crash` and `500 error` indicate a software bug.
+
+The classification rules were adjusted to prioritise strong bug-related patterns over secondary billing keywords.
+
+The batch runner was also tested against API rate-limit errors. When an individual ticket exhausts its retries, it records the failure and continues processing the remaining tickets.
+
+## 12. Known Limitations and Future Improvements
+
+### Current Limitations
+
+- The project uses fictional JSON data rather than a real database.
+- Classification is keyword-based and can struggle with complex or mixed-language messages.
+- Gemini API free-tier quotas may cause HTTP 429 errors.
+- Refund checking does not connect to a payment system.
+- Human escalation is represented in the application; it does not send a real support notification.
+
+### Future Improvements
+
+- Integrate a database for persistent order and ticket records.
+- Improve classification with confidence scoring.
+- Add a real support dashboard.
+- Connect to a ticketing system through an API or webhook.
+- Add conversation history and customer feedback.
+- Improve multilingual ticket understanding.
+
+## 13. Learning Outcomes
+
+Through TicketPilot, I explored:
+
+- Building AI agents with Google's Gemini API.
+- Function calling and Python tool integration.
+- Multi-turn agent workflows.
+- Deterministic classification.
+- Policy-based decision-making.
+- Input validation and safe tool execution.
+- Error handling and API rate limits.
+- Unit testing and mocked-agent testing.
+- Batch processing and structured JSON results.
+
+## 14. Project Repository
+
+**GitHub:** https://github.com/rstamilan962007/TicketPilot
+
 ---
 
-## Live Verification & Manual Review Evidence
-
-- **Live Batch Run (`main.py --batch --delay 1.0`)**:
-  - **11/12 tickets** (`T001`â€“`T007`, `T009`â€“`T012`) succeeded with accurate categories, grounded replies, and multi-tool orchestration (8 multi-tool tickets, 23 total tool calls).
-  - **1/12 ticket (`T008`)** hit a live `429` rate limit after 3 exponential-backoff retries (`2.0s`, `4.0s`, `8.0s`). Batch failure isolation worked as designed: `T008` was recorded as `processing_status: "failed"`, `escalation_required: true`, and processing continued cleanly for `T009`â€“`T012`.
-- **Classification Edge-Case Review**:
-  - During design, `T006` (*"App crash when exporting invoice PDF ... throws a 500 error"*) exposed a potential keyword overlap between `invoice` (`billing`) and `crash`/`500 error` (`bug`). Splitting billing patterns into primary refund/payment terms and secondary billing terms (`invoice`, `receipt`) placed `_BUG_PATTERNS` ahead of secondary billing terms, ensuring `T006` classifies accurately as `bug`.
-
----
-
-## Known Limitations & Future Improvements
-
-- **API Rate Limits**: Free-tier Gemini quotas can trigger `429` responses during rapid batch runs; use `--delay 3.0` or higher when running live batches.
-- **Keyword Classifier**: Deterministic keyword rules can be fooled by mixed phrasing (e.g., *"billing portal throws a 500 error"*). Future versions could combine keyword rules with structured LLM confidence checks.
-- **Persistence**: `orders.json` is static; a future improvement would integrate a database and real ticketing webhook.
-
+*TicketPilot is an educational AI agent project developed as part of my AI engineering internship learning journey.*
