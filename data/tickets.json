@@ -1,0 +1,81 @@
+[
+  {
+    "ticket_id": "T001",
+    "subject": "Duplicate payment charged on my card",
+    "body": "Hi, I noticed two charges on my statement for order A125 (USB-C Laptop Hub). Can you check the billing status and whether a refund applies?",
+    "customer_email": "ananya.sharma@example.com",
+    "order_id": "A125"
+  },
+  {
+    "ticket_id": "T002",
+    "subject": "Refund request for Ergonomic Laptop Stand",
+    "body": "Hello, I received order A126 recently, but the stand does not fit my desk setup. Please check my order status and let me know if it is eligible for a refund.",
+    "customer_email": "rohan.mehta@example.com",
+    "order_id": "A126"
+  },
+  {
+    "ticket_id": "T003",
+    "subject": "Refund for delayed shipping on webcam",
+    "body": "My shipment for order A128 has been delayed for a very long time. Since delivery is taking too long, I want a refund. Please check if I can get my money back.",
+    "customer_email": "priya.nair@example.com",
+    "order_id": "A128"
+  },
+  {
+    "ticket_id": "T004",
+    "subject": "Shipping delay on headphones order",
+    "body": "Hi team, my order A123 for the Wireless Noise-Cancelling Headphones has been in Shipped status for days. Can you check where it is being delivered?",
+    "customer_email": "vikram.patel@example.com",
+    "order_id": "A123"
+  },
+  {
+    "ticket_id": "T005",
+    "subject": "Track my keyboard delivery",
+    "body": "Could you share the current tracking status and delivery location for order A124?",
+    "customer_email": "sneha.iyer@example.com",
+    "order_id": "A124"
+  },
+  {
+    "ticket_id": "T006",
+    "subject": "App crash when exporting invoice PDF",
+    "body": "Every time I click Export Invoice in the TicketPilot web dashboard, the page throws a 500 error and crashes. Browser is Chrome on Windows 11.",
+    "customer_email": "arjun.verma@example.com"
+  },
+  {
+    "ticket_id": "T007",
+    "subject": "Login bug on mobile portal",
+    "body": "I keep getting an unexpected exception and infinite loading spinner when signing into my account from the mobile app.",
+    "customer_email": "kavya.reddy@example.com"
+  },
+  {
+    "ticket_id": "T008",
+    "subject": "Question about support hours",
+    "body": "Hello! What are your customer support hours and do you offer weekend phone support?",
+    "customer_email": "rahul.das@example.com"
+  },
+  {
+    "ticket_id": "T009",
+    "subject": "Need help urgently",
+    "body": "It is still not working properly since yesterday. Please fix this as soon as possible.",
+    "customer_email": "meera.joshi@example.com"
+  },
+  {
+    "ticket_id": "T010",
+    "subject": "Want a refund for my recent purchase",
+    "body": "I would like to request a refund for the monitor I bought last week, but I cannot find my order number right now.",
+    "customer_email": "karthik.rao@example.com"
+  },
+  {
+    "ticket_id": "T011",
+    "subject": "Where is my order A999?",
+    "body": "I have not received any shipping update for order A999. Can you track this package for me?",
+    "customer_email": "divya.kapoor@example.com",
+    "order_id": "A999"
+  },
+  {
+    "ticket_id": "T012",
+    "subject": "Refund inquiry for cancelled monitor order",
+    "body": "I see that order A127 was cancelled. Can you verify the order status and check if it is eligible for a refund?",
+    "customer_email": "siddharth.bose@example.com",
+    "order_id": "A127"
+  }
+]

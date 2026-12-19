@@ -3,36 +3,48 @@
     "order_id": "A123",
     "product_name": "Wireless Noise-Cancelling Headphones",
     "status": "Shipped",
-    "delivery_location": "Bengaluru, Karnataka"
+    "delivery_location": "Bengaluru, Karnataka",
+    "order_date": "2026-12-12",
+    "already_refunded": false
   },
   {
     "order_id": "A124",
     "product_name": "Mechanical Keyboard",
     "status": "Out for delivery",
-    "delivery_location": "Hyderabad, Telangana"
+    "delivery_location": "Hyderabad, Telangana",
+    "order_date": "2026-12-15",
+    "already_refunded": false
   },
   {
     "order_id": "A125",
     "product_name": "USB-C Laptop Hub",
     "status": "Processing",
-    "delivery_location": "Chennai, Tamil Nadu"
+    "delivery_location": "Chennai, Tamil Nadu",
+    "order_date": "2026-12-10",
+    "already_refunded": true
   },
   {
     "order_id": "A126",
     "product_name": "Ergonomic Laptop Stand",
     "status": "Delivered",
-    "delivery_location": "Pune, Maharashtra"
+    "delivery_location": "Pune, Maharashtra",
+    "order_date": "2026-12-01",
+    "already_refunded": false
   },
   {
     "order_id": "A127",
     "product_name": "27-inch 4K Monitor",
     "status": "Cancelled",
-    "delivery_location": "Mumbai, Maharashtra"
+    "delivery_location": "Mumbai, Maharashtra",
+    "order_date": "2026-12-05",
+    "already_refunded": false
   },
   {
     "order_id": "A128",
     "product_name": "Webcam 1080p HD",
     "status": "Shipped",
-    "delivery_location": "New Delhi, Delhi"
+    "delivery_location": "New Delhi, Delhi",
+    "order_date": "2026-10-15",
+    "already_refunded": false
   }
 ]
